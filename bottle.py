@@ -2967,7 +2967,7 @@ def http_date(value):
         value = value.utctimetuple()
     elif isinstance(value, datedate):
         # datetime.date is naive, and is treated as UTC time
-        value = value.timetuple()
+        value = value.timetuple(1)
     if not isinstance(value, (int, float)):
         # convert struct_time in UTC to UNIX timestamp
         value = calendar.timegm(value)
