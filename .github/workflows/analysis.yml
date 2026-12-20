@@ -1,0 +1,88 @@
+name: Bottle quality
+
+on:
+  pull_request:
+  push:
+    branches: [coursework]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_PROJECT: analysis
+
+jobs:
+  tests:
+    name: Bottle tests (3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.1'
+          python-version: '3.12'
+      - run: uv sync --locked
+      - run: uv run --locked python -m pytest test -q --cov=bottle --cov-report=term
+
+  analysis:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.1'
+          python-version: '3.12'
+      - run: uv sync --locked
+      - name: Compare with target branch or reference release
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'b0a0a1014f7a7e6f6b7c193886a0913f46ee3ee6' }}
+        run: uv run --locked python -m analysis --base-ref "$BASE"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: static-analysis
+          path: reports/analysis.json
+          if-no-files-found: error
+
+  procedure:
+    name: Analysis regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.1'
+          python-version: '3.12'
+      - run: uv sync --locked
+      - run: uv run --locked python -m pytest analysis experiments -q
+
+  benchmark:
+    name: Measure five pairs on one runner
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.1'
+          python-version: '3.12'
+      - run: uv sync --locked
+      - run: uv run --locked python -m experiments.benchmark --output reports/github.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: runner-timing
+          path: reports/github.json
+          if-no-files-found: error

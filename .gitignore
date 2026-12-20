@@ -22,3 +22,9 @@ htmlcov/
 .pytest_cache
 
 docs/_locale/_pot/.doctrees/
+
+# Coursework: local environment, caches and generated reports
+.venv/
+.ruff_cache/
+.mypy_cache/
+/reports/

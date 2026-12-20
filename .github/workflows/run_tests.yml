@@ -18,8 +18,8 @@ jobs:
     container:
       image: "python:${{ matrix.python-version }}"
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
     - name: Install dependencies
       run: .github/workflows/install-deps.sh
     - name: Run tests
-      run: pytest . -ra -q --cov=bottle --cov-report=term
+      run: pytest test -ra -q --cov=bottle --cov-report=term
