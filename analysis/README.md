@@ -40,6 +40,8 @@ uv run --project analysis --locked python -m analysis
 
 ## Воспроизведение исследования
 
+Пример [A3 в учебном форке](https://github.com/KIIGIN/bottle-static-analysis/pull/1): [на первом запуске](https://github.com/KIIGIN/bottle-static-analysis/actions/runs/50646233570) прошли 377 тестов Bottle и 15 проверок процедуры. Статический анализ обнаружил один новый дефект в `http_date`: метод `date.timetuple()` не принимает переданный позиционный аргумент. Диагностика mypy `call-arg` подтверждена вызовом `http_date(date(1970, 1, 1))`. Исправление — восстановить вызов без аргументов. У тестов и анализаторов разные задачи: проход тестов сам по себе не доказывает корректность изменения.
+
 ```bash
 uv run --project analysis --locked python -m experiments.run --output reports/cases.json
 uv run --project analysis --locked python -m experiments.benchmark --output reports/timing.json
